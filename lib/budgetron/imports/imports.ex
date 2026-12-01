@@ -3,22 +3,48 @@ defmodule Budgetron.Imports do
   Context for handling CSV imports.
   """
 
-  alias Budgetron.Imports.Importer
+  import Ecto.Query, warn: false
+  alias Budgetron.Repo
+  alias Budgetron.Imports.{Import, Importer}
 
   @doc """
-  Processes a CSV import with the given column mapping.
-  
+  Creates an import record holding the raw CSV.
+  """
+  def create_import(attrs) do
+    %Import{}
+    |> Import.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def get_import(id), do: Repo.get(Import, id)
+
+  def get_import!(id), do: Repo.get!(Import, id)
+
+  def update_import(%Import{} = import, attrs) do
+    import
+    |> Import.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Processes a CSV import with the given column mapping, tagging created
+  transactions with the import id.
+
   column_mapping is a map like:
   %{
     "amount" => "Amount",
-    "date" => "Date", 
+    "date" => "Date",
     "location" => "Description",
     "memo" => "Memo"
   }
-  
+
   Returns {:ok, transactions} or {:error, reason}.
   """
-  def process_import(csv_content, column_mapping) do
-    Importer.import(csv_content, column_mapping)
+  def process_import(csv_content, column_mapping, import_id) do
+    Importer.import(csv_content, column_mapping, import_id)
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    :exit, reason -> {:error, inspect(reason)}
   end
 end

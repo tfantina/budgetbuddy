@@ -21,7 +21,7 @@ defmodule Budgetron.MixProject do
   def application do
     [
       mod: {Budgetron.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :ecto_typed_schema]
     ]
   end
 

@@ -10,6 +10,7 @@ defmodule Budgetron.Application do
     children = [
       BudgetronWeb.Telemetry,
       Budgetron.Repo,
+      Budgetron.Imports.ImportProcessor,
       {Ecto.Migrator,
        repos: Application.fetch_env!(:budgetron, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:budgetron, :dns_cluster_query) || :ignore},

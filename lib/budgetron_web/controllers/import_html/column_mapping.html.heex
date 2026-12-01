@@ -1,39 +1,41 @@
-<.header>
-  Map CSV Columns
-  <:subheader>Select which column contains each field</:subheader>
-</.header>
+<Layouts.app flash={@flash}>
+  <.header>
+    Map CSV Columns
+    <:subtitle>Select which column contains each field</:subtitle>
+  </.header>
 
-<div class="max-w-2xl mx-auto mt-8">
-  <.card>
-    <.card_header>
-      <.card_title>Column Mapping</.card_title>
-    </.card_header>
-    
-    <.card_body>
-      <p class="mb-4">Please select which column from your CSV file contains each piece of transaction data.</p>
-      
-      <form phx-submit="process">
-        <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()}>
-        
-        <%= for header <- @headers do %>
-          <div class="form-control mb-4">
-            <label class="label">
-              <span class="label-text"><%= header %></span>
-            </label>
-            <select name="column_mapping[<%= header %>]" class="select select-bordered w-full">
-              <option value="">-- Ignore this column --</option>
-              <option value="amount">Amount ($)</option>
-              <option value="date">Date</option>
-              <option value="location">Location</option>
-              <option value="memo">Memo/Description</option>
-            </select>
-          </div>
-        <% end %>
-        
-        <div class="mt-6">
-          <button type="submit" class="btn btn-primary">Continue to Import</button>
+  <div class="rounded-lg border border-base-300 bg-base-100 p-6 shadow-sm">
+    <h2 class="text-lg font-semibold">Column Mapping</h2>
+    <p class="mt-2 text-sm text-base-content/70">
+      Please select which column from your CSV file contains each piece of transaction data.
+    </p>
+
+    <form action={~p"/imports/process"} method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+
+      <%= for header <- @headers do %>
+        <div>
+          <label for={"mapping-#{header}"} class="block text-sm font-medium">{header}</label>
+          <select
+            id={"mapping-#{header}"}
+            name={"column_mapping[#{header}]"}
+            class="mt-1 block w-full rounded-md border border-base-300 bg-base-100 px-3 py-2 text-sm"
+          >
+            <option value="">-- Ignore this column --</option>
+            <option value="amount">Amount ($)</option>
+            <option value="date">Date</option>
+            <option value="location">Location</option>
+            <option value="memo">Memo/Description</option>
+          </select>
         </div>
-      </form>
-    </.card_body>
-  </.card>
-</div>
+      <% end %>
+
+      <button
+        type="submit"
+        class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-content transition hover:brightness-110"
+      >
+        Continue to Import
+      </button>
+    </form>
+  </div>
+</Layouts.app>
