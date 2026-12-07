@@ -19,8 +19,31 @@ defmodule Budgetron.ImportsTest do
     end
 
     test "defaults status to pending" do
-      {:ok, import} = Imports.create_import(%{filename: "a.csv", csv_content: "x"})
+      {:ok, import} = Imports.create_import(%{filename: "a.csv", filesize: 1, csv_content: "x"})
       assert import.status == "pending"
+    end
+  end
+
+  describe "import configs" do
+    test "create_import_config/1 saves a named mapping and list_import_configs/0 returns it" do
+      mapping = %{"amount" => "Amount", "date" => "Date"}
+
+      assert {:ok, config} =
+               Imports.create_import_config(%{name: "savings", column_mapping: mapping})
+
+      assert config.name == "savings"
+      assert config.column_mapping == mapping
+
+      assert [%{name: "savings"}] = Imports.list_import_configs()
+    end
+
+    test "config names must be unique" do
+      Imports.create_import_config(%{name: "savings", column_mapping: %{}})
+
+      assert {:error, changeset} =
+               Imports.create_import_config(%{name: "savings", column_mapping: %{}})
+
+      assert errors_on(changeset).name == ["has already been taken"]
     end
   end
 end

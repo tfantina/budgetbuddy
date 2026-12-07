@@ -5,7 +5,7 @@ defmodule Budgetron.Imports do
 
   import Ecto.Query, warn: false
   alias Budgetron.Repo
-  alias Budgetron.Imports.{Import, Importer}
+  alias Budgetron.Imports.{Import, ImportConfig, Importer}
 
   @doc """
   Creates an import record holding the raw CSV.
@@ -24,6 +24,26 @@ defmodule Budgetron.Imports do
     import
     |> Import.changeset(attrs)
     |> Repo.update()
+  end
+
+  @doc """
+  Lists all saved column mapping configs, ordered by name.
+  """
+  def list_import_configs do
+    ImportConfig
+    |> order_by([c], c.name)
+    |> Repo.all()
+  end
+
+  def get_import_config!(id), do: Repo.get!(ImportConfig, id)
+
+  @doc """
+  Saves a named column mapping config for reuse on future imports.
+  """
+  def create_import_config(attrs) do
+    %ImportConfig{}
+    |> ImportConfig.changeset(attrs)
+    |> Repo.insert()
   end
 
   @doc """

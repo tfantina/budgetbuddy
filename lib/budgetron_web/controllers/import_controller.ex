@@ -29,7 +29,7 @@ defmodule BudgetronWeb.ImportController do
 
     conn
     |> put_session(:import_id, import.id)
-    |> render(:column_mapping, headers: headers)
+    |> render(:column_mapping, headers: headers, import_configs: Imports.list_import_configs())
   end
 
   def create(conn, _params) do
@@ -39,12 +39,30 @@ defmodule BudgetronWeb.ImportController do
   end
 
   @doc """
-  Handles column mapping submission and kicks off the import.
+  Applies a saved column mapping config, or a manually submitted column
+  mapping (optionally saved under a name), and kicks off the import.
   """
-  def process(conn, %{"column_mapping" => column_mapping}) do
+  def process(conn, %{"config_id" => config_id}) do
+    config = Imports.get_import_config!(config_id)
+    start_import(conn, config.column_mapping)
+  end
+
+  def process(conn, %{"column_mapping" => column_mapping} = params) do
     # Form sends header => field, importer expects field => header
     column_mapping = Map.new(column_mapping, fn {header, field} -> {field, header} end)
 
+    case params do
+      %{"config_name" => name} when name != "" ->
+        Imports.create_import_config(%{name: name, column_mapping: column_mapping})
+
+      _ ->
+        :ok
+    end
+
+    start_import(conn, column_mapping)
+  end
+
+  defp start_import(conn, column_mapping) do
     case get_session(conn, :import_id) do
       nil ->
         conn

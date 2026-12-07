@@ -23,10 +23,34 @@ defmodule Budgetron.Transactions do
   @doc """
   Creates a transaction.
   """
-  def create_transaction(attrs \\ %{}) do
+  def create_transaction(attrs \\ %{}, import_id \\ nil) do
     %Transaction{}
     |> Transaction.changeset(attrs)
+    |> Ecto.Changeset.put_change(:import_id, import_id)
     |> Repo.insert()
+  end
+
+  @doc """
+  Lists all transactions belonging to an import, with locations preloaded.
+  """
+  def list_transactions_for_import(import_id) do
+    Transaction
+    |> where([t], t.import_id == ^import_id)
+    |> order_by([t], t.date)
+    |> Repo.all()
+    |> Repo.preload(:location)
+  end
+
+  @doc """
+  Gets the most recently created transaction for an import, with location preloaded.
+  """
+  def last_transaction_for_import(import_id) do
+    Transaction
+    |> where([t], t.import_id == ^import_id)
+    |> order_by([t], desc: t.id)
+    |> limit(1)
+    |> Repo.one()
+    |> Repo.preload(:location)
   end
 
   @doc """
