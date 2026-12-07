@@ -1,8 +1,8 @@
 defmodule Budgetron.LocationCategories.LocationCategory do
-  use Ecto.Schema
+  use TypedEctoSchema
   import Ecto.Changeset
 
-  schema "location_categories" do
+  typed_schema "location_categories" do
     field :override, :boolean, default: false
     belongs_to :location, Budgetron.Locations.Location
     belongs_to :category, Budgetron.Categories.Category

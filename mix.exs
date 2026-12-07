@@ -21,7 +21,7 @@ defmodule Budgetron.MixProject do
   def application do
     [
       mod: {Budgetron.Application, []},
-      extra_applications: [:logger, :runtime_tools, :ecto_typed_schema]
+      extra_applications: [:logger, :runtime_tools, :typed_ecto_schema]
     ]
   end
 
@@ -66,7 +66,7 @@ defmodule Budgetron.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-      {:ecto_typed_schema, "~> 0.2.0"}
+      {:typed_ecto_schema, "~> 0.5.0"}
     ]
   end
 

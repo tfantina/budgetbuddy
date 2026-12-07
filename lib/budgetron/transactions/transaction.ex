@@ -1,8 +1,8 @@
 defmodule Budgetron.Transactions.Transaction do
-  use Ecto.Schema
+  use TypedEctoSchema
   import Ecto.Changeset
 
-  schema "transactions" do
+  typed_schema "transactions" do
     field :amount, :decimal
     # Unix timestamp
     field :date, :integer

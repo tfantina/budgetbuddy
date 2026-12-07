@@ -1,8 +1,8 @@
 defmodule Budgetron.Categories.Category do
-  use Ecto.Schema
+  use TypedEctoSchema
   import Ecto.Changeset
 
-  schema "categories" do
+  typed_schema "categories" do
     field :name, :string
     has_many :transactions, Budgetron.Transactions.Transaction
     has_many :location_categories, Budgetron.LocationCategories.LocationCategory

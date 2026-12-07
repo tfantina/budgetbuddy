@@ -20,6 +20,56 @@ defmodule Budgetron.Transactions do
     |> Repo.all()
   end
 
+  @per_page 50
+
+  @doc """
+  Lists a page of transactions (most recent first), with location and category preloaded.
+  """
+  def list_transactions_page(page \\ 1, per_page \\ @per_page) do
+    page = max(page, 1)
+
+    Transaction
+    |> order_by([t], desc: t.date, desc: t.id)
+    |> offset(^((page - 1) * per_page))
+    |> limit(^per_page)
+    |> Repo.all()
+    |> Repo.preload([:location, :category])
+  end
+
+  def count_transactions, do: Repo.aggregate(Transaction, :count)
+
+  @doc """
+  Returns %{spend: Decimal.t(), income: Decimal.t()} for the current month.
+
+  Transactions whose category is named "income" (case-insensitive) count as
+  income; everything else counts as spend.
+  """
+  def monthly_spend_income(today \\ Date.utc_today()) do
+    month_start =
+      today |> Date.beginning_of_month() |> DateTime.new!(~T[00:00:00]) |> DateTime.to_unix()
+
+    month_end = today |> Date.end_of_month() |> DateTime.new!(~T[23:59:59]) |> DateTime.to_unix()
+
+    base =
+      Transaction
+      |> join(:left, [t], c in assoc(t, :category))
+      |> where([t], t.date >= ^month_start and t.date <= ^month_end)
+
+    spend =
+      base
+      |> where([t, c], is_nil(c.name) or fragment("lower(?)", c.name) != "income")
+      |> select([t], sum(t.amount))
+      |> Repo.one() || Decimal.new(0)
+
+    income =
+      base
+      |> where([t, c], fragment("lower(?)", c.name) == "income")
+      |> select([t], sum(t.amount))
+      |> Repo.one() || Decimal.new(0)
+
+    %{spend: spend, income: income}
+  end
+
   @doc """
   Creates a transaction.
   """

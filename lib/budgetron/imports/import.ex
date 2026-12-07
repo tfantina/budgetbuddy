@@ -1,8 +1,8 @@
 defmodule Budgetron.Imports.Import do
-  use Ecto.Schema
+  use TypedEctoSchema
   import Ecto.Changeset
 
-  schema "imports" do
+  typed_schema "imports" do
     field :filename, :string
     field :filesize, :integer
     field :csv_content, :string

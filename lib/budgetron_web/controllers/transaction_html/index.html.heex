@@ -1,0 +1,71 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Transactions
+    <:subtitle>All transactions, most recent first</:subtitle>
+  </.header>
+
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="rounded-lg border border-base-300 bg-base-100 p-6 shadow-sm">
+      <p class="text-sm font-medium text-base-content/70">Current monthly spend</p>
+      <p class="mt-1 text-2xl font-semibold text-error">{format_amount(@monthly.spend)}</p>
+    </div>
+    <div class="rounded-lg border border-base-300 bg-base-100 p-6 shadow-sm">
+      <p class="text-sm font-medium text-base-content/70">Current monthly income</p>
+      <p class="mt-1 text-2xl font-semibold text-success">{format_amount(@monthly.income)}</p>
+    </div>
+  </div>
+
+  <div class="mt-6 overflow-x-auto rounded-lg border border-base-300 bg-base-100 shadow-sm">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Location</th>
+          <th>Category</th>
+          <th>Memo</th>
+          <th class="text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= for transaction <- @transactions do %>
+          <tr id={"transaction-#{transaction.id}"} class="hover:bg-base-200">
+            <td class="relative">
+              <.link
+                navigate={~p"/transactions/#{transaction.id}"}
+                class="absolute inset-0"
+                aria-label="View transaction"
+              >
+              </.link>
+              {format_date(transaction.date)}
+            </td>
+            <td>{transaction.location && transaction.location.name}</td>
+            <td>{transaction.category && transaction.category.name}</td>
+            <td>{transaction.memo}</td>
+            <td class="text-right">{format_amount(transaction.amount)}</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%= if @transactions == [] do %>
+      <p class="p-6 text-sm text-base-content/70">No transactions yet.</p>
+    <% end %>
+  </div>
+
+  <div class="mt-4 flex items-center justify-between">
+    <%= if @page > 1 do %>
+      <.link navigate={~p"/transactions?page=#{@page - 1}"} class="text-sm text-primary underline">
+        &larr; Previous
+      </.link>
+    <% else %>
+      <span></span>
+    <% end %>
+    <span class="text-sm text-base-content/70">Page {@page} of {@total_pages}</span>
+    <%= if @page < @total_pages do %>
+      <.link navigate={~p"/transactions?page=#{@page + 1}"} class="text-sm text-primary underline">
+        Next &rarr;
+      </.link>
+    <% else %>
+      <span></span>
+    <% end %>
+  </div>
+</Layouts.app>

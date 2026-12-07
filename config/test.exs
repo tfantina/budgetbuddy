@@ -36,3 +36,6 @@ config :phoenix_live_view,
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+# Don't run the background import processor during tests (it writes outside the sandbox)
+config :budgetron, start_import_processor: false

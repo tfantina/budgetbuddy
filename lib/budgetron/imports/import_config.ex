@@ -1,8 +1,8 @@
 defmodule Budgetron.Imports.ImportConfig do
-  use Ecto.Schema
+  use TypedEctoSchema
   import Ecto.Changeset
 
-  schema "import_configs" do
+  typed_schema "import_configs" do
     field :name, :string
     field :column_mapping, :map
 

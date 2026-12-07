@@ -18,6 +18,9 @@ defmodule BudgetronWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/transactions", TransactionController, :index
+    get "/transactions/:id", TransactionController, :show
+    post "/transactions/:id", TransactionController, :update
 
     # Import routes
     get "/imports/new", ImportController, :new

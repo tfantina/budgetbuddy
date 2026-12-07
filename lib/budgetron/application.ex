@@ -10,7 +10,6 @@ defmodule Budgetron.Application do
     children = [
       BudgetronWeb.Telemetry,
       Budgetron.Repo,
-      Budgetron.Imports.ImportProcessor,
       {Ecto.Migrator,
        repos: Application.fetch_env!(:budgetron, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:budgetron, :dns_cluster_query) || :ignore},
@@ -20,6 +19,8 @@ defmodule Budgetron.Application do
       # Start to serve requests, typically the last entry
       BudgetronWeb.Endpoint
     ]
+
+    children = children ++ maybe_import_processor()
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
@@ -33,6 +34,14 @@ defmodule Budgetron.Application do
   def config_change(changed, _new, removed) do
     BudgetronWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  defp maybe_import_processor do
+    if Application.get_env(:budgetron, :start_import_processor, true) do
+      [Budgetron.Imports.ImportProcessor]
+    else
+      []
+    end
   end
 
   defp skip_migrations?() do
