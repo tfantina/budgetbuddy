@@ -119,42 +119,84 @@ defmodule Budgetron.Imports.Importer do
   end
 
   defp parse_date_string(date_string) do
-    # Try parsing as Date
-    case Date.from_iso8601(date_string) do
+    # Drop any time portion ("2026-01-05 10:30:00" -> "2026-01-05")
+    date_part = date_string |> String.split(" ") |> hd()
+
+    case Date.from_iso8601(date_part) do
       {:ok, date} ->
-        # Convert Date to DateTime at start of day
         DateTime.new!(date, ~T[00:00:00])
         |> DateTime.to_unix()
 
       _ ->
-        # Try other formats
-        try do
-          # Try MM/DD/YYYY or DD-MM-YYYY
-          parts = String.split(date_string, ["/", "-"])
+        parse_split_date(date_part)
+    end
+  end
 
-          case parts do
-            [year, month, day] when byte_size(year) == 4 ->
-              Date.from_iso8601("#{year}-#{month}-#{day}")
+  @month_names %{
+    "jan" => 1,
+    "feb" => 2,
+    "mar" => 3,
+    "apr" => 4,
+    "may" => 5,
+    "jun" => 6,
+    "jul" => 7,
+    "aug" => 8,
+    "sep" => 9,
+    "oct" => 10,
+    "nov" => 11,
+    "dec" => 12
+  }
 
-            [month, day, year] when byte_size(year) == 4 ->
-              Date.from_iso8601("#{year}-#{month}-#{day}")
+  defp parse_split_date(date_string) do
+    # Handles YYYY-M-D, M/D/YYYY, D-M-YYYY, D-MON-YYYY (year identified by 4 digits)
+    case String.split(date_string, ["/", "-"]) do
+      [a, b, c] ->
+        {year, month, day} = order_parts(a, b, c)
 
-            [day, month, year] when byte_size(year) == 4 ->
-              Date.from_iso8601("#{year}-#{month}-#{day}")
-
-            _ ->
-              # Try DateTime parsing
-              DateTime.from_iso8601(date_string)
-          end
-          |> case do
-            {:ok, %DateTime{} = dt} -> DateTime.to_unix(dt)
-            {:ok, %Date{} = d} -> DateTime.new!(d, ~T[00:00:00]) |> DateTime.to_unix()
-            # Default to epoch if parsing fails
-            _ -> 0
-          end
-        rescue
-          _ -> 0
+        with {y, ""} <- Integer.parse(year),
+             m when is_integer(m) <- parse_month(month),
+             {d, ""} <- Integer.parse(day),
+             {:ok, date} <- Date.new(y, m, d) do
+          DateTime.new!(date, ~T[00:00:00]) |> DateTime.to_unix()
+        else
+          _ -> parse_datetime(date_string)
         end
+
+      _ ->
+        parse_datetime(date_string)
+    end
+  end
+
+  defp parse_month(part) do
+    case Integer.parse(part) do
+      {m, ""} -> m
+      _ -> Map.get(@month_names, String.downcase(part))
+    end
+  end
+
+  defp order_parts(a, b, c) do
+    cond do
+      byte_size(a) == 4 -> {a, b, c}
+      byte_size(c) == 4 and month_name?(b) -> {c, b, a}
+      byte_size(c) == 4 -> {c, a, b}
+      true -> {a, b, c}
+    end
+  end
+
+  defp month_name?(part) do
+    case Integer.parse(part) do
+      {_, ""} -> false
+      _ -> Map.has_key?(@month_names, String.downcase(part))
+    end
+  end
+
+  defp parse_datetime(date_string) do
+    date_string
+    |> String.replace(" ", "T", global: false)
+    |> DateTime.from_iso8601()
+    |> case do
+      {:ok, dt, _offset} -> DateTime.to_unix(dt)
+      _ -> 0
     end
   end
 

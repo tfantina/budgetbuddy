@@ -49,11 +49,7 @@ defmodule BudgetronWeb.TransactionController do
       date: Importer.parse_date(params["date"] || ""),
       memo: params["memo"],
       location_id: to_integer(params["location_id"]),
-      category_id:
-        if(params["category_id"] in [nil, ""],
-          do: nil,
-          else: to_integer(params["category_id"])
-        )
+      category_id: resolve_category_id(params)
     }
 
     case Transactions.update_transaction(transaction, attrs) do
@@ -71,4 +67,23 @@ defmodule BudgetronWeb.TransactionController do
 
   defp to_integer(value) when is_integer(value), do: value
   defp to_integer(value) when is_binary(value), do: String.to_integer(value)
+
+  defp resolve_category_id(params) do
+    case String.trim(params["new_category"] || "") do
+      "" ->
+        if(params["category_id"] in [nil, ""], do: nil, else: to_integer(params["category_id"]))
+
+      name ->
+        case Categories.create_category(%{name: name}) do
+          {:ok, category} ->
+            category.id
+
+          {:error, _} ->
+            if(params["category_id"] in [nil, ""],
+              do: nil,
+              else: to_integer(params["category_id"])
+            )
+        end
+    end
+  end
 end

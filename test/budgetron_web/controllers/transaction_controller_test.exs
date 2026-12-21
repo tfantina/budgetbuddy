@@ -1,5 +1,5 @@
 defmodule BudgetronWeb.TransactionControllerTest do
-  use BudgetronWeb.ConnCase, async: true
+  use BudgetronWeb.ConnCase, async: false
 
   alias Budgetron.Locations
   alias Budgetron.Transactions
@@ -69,6 +69,26 @@ defmodule BudgetronWeb.TransactionControllerTest do
       assert updated.location_id == other_location.id
       assert updated.category_id == category.id
       assert updated.date == DateTime.new!(~D[2026-03-15], ~T[00:00:00]) |> DateTime.to_unix()
+    end
+
+    test "creates a new category on the fly when new_category is given", %{conn: conn} do
+      transaction = create_transaction(%{})
+
+      conn =
+        post(conn, ~p"/transactions/#{transaction.id}", %{
+          "transaction" => %{
+            "date" => "2026-03-15",
+            "location_id" => transaction.location_id,
+            "category_id" => "",
+            "new_category" => "dining out",
+            "memo" => "m"
+          }
+        })
+
+      assert redirected_to(conn) == ~p"/transactions"
+      category = Budgetron.Categories.get_category_by_name("dining out")
+      assert category
+      assert Transactions.get_transaction!(transaction.id).category_id == category.id
     end
   end
 

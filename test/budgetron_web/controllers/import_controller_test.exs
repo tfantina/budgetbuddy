@@ -1,5 +1,5 @@
 defmodule BudgetronWeb.ImportControllerTest do
-  use BudgetronWeb.ConnCase, async: true
+  use BudgetronWeb.ConnCase, async: false
 
   alias Budgetron.Imports
 

@@ -1,5 +1,5 @@
 defmodule BudgetronWeb.ErrorJSONTest do
-  use BudgetronWeb.ConnCase, async: true
+  use BudgetronWeb.ConnCase, async: false
 
   test "renders 404" do
     assert BudgetronWeb.ErrorJSON.render("404.json", %{}) == %{errors: %{detail: "Not Found"}}

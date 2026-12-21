@@ -8,6 +8,7 @@ import Config
 config :budgetron, Budgetron.Repo,
   database: Path.expand("../budgetron_test.db", __DIR__),
   pool_size: 5,
+  busy_timeout: 10_000,
   pool: Ecto.Adapters.SQL.Sandbox
 
 # We don't run a server during test. If one is required,

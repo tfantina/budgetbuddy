@@ -77,8 +77,9 @@ defmodule BudgetronWeb.ImportLive do
   def handle_event("set_category", %{"category_id" => category_id}, socket) do
     current_transaction = socket.assigns.current_transaction
 
-    # Skip if no transaction or category not changed
-    if !current_transaction || current_transaction.category_id == String.to_integer(category_id) do
+    # Skip if no transaction, empty selection, or category not changed
+    if !current_transaction || category_id == "" ||
+         current_transaction.category_id == String.to_integer(category_id) do
       {:noreply, socket}
     else
       # Update transaction category
@@ -95,6 +96,26 @@ defmodule BudgetronWeb.ImportLive do
 
       # Move to next transaction
       handle_event("next", %{}, socket)
+    end
+  end
+
+  @impl true
+  def handle_event("create_category", %{"name" => name}, socket) do
+    name = String.trim(name)
+
+    if name == "" do
+      {:noreply, socket}
+    else
+      case Categories.create_category(%{name: name}) do
+        {:ok, category} ->
+          socket = assign(socket, :categories, Categories.list_categories())
+          # Assign the new category to the current transaction and advance
+          handle_event("set_category", %{"category_id" => to_string(category.id)}, socket)
+
+        {:error, _changeset} ->
+          {:noreply,
+           put_flash(socket, :error, "Could not create category (name may already exist)")}
+      end
     end
   end
 

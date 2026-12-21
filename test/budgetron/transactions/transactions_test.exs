@@ -1,5 +1,5 @@
 defmodule Budgetron.TransactionsTest do
-  use Budgetron.DataCase, async: true
+  use Budgetron.DataCase, async: false
 
   alias Budgetron.Categories
   alias Budgetron.Locations

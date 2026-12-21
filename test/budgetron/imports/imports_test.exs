@@ -1,5 +1,5 @@
 defmodule Budgetron.ImportsTest do
-  use Budgetron.DataCase, async: true
+  use Budgetron.DataCase, async: false
 
   alias Budgetron.Imports
 
